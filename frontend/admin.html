@@ -1,0 +1,806 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Café Dot Com | Admin Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background-color: #f8f1e7;
+        }
+
+        .dashboard {
+            width: 94%;
+            max-width: 1250px;
+            margin: 40px auto;
+        }
+
+        .dashboard-header {
+            margin-bottom: 30px;
+        }
+
+        .dashboard-header h2 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-header p {
+            color: #765b49;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card, .sales-section, .orders-section,
+        .menu-management {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.10);
+        }
+
+        .stat-card {
+            border-left: 5px solid #8b4513;
+        }
+
+        .stat-card h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #765b49;
+        }
+
+        .stat-card h2 {
+            font-size: 28px;
+            color: #8b4513;
+        }
+
+        .sales-section, .orders-section, .menu-management {
+            margin-bottom: 30px;
+        }
+
+        .sales-section h2, .orders-section h2,
+        .menu-management h2 {
+            margin-bottom: 20px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #3b2418;
+            color: white;
+        }
+
+        tr:hover {
+            background-color: #faf5ef;
+        }
+
+        .status-select, .menu-form input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: white;
+            color: #3b2418;
+        }
+
+        .menu-form {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .menu-form input {
+            width: 100%;
+            font-size: 15px;
+        }
+
+        .menu-form button, .action-button {
+            background-color: #8b4513;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .menu-form button:hover, .action-button:hover {
+            background-color: #5c2e0b;
+        }
+
+        .cancel-button {
+            background-color: #777;
+        }
+
+        .delete-button {
+            background-color: #a83232;
+        }
+
+        .delete-button:hover {
+            background-color: #751d1d;
+        }
+
+        .action-button {
+            margin: 3px;
+        }
+
+        #menu-message, #update-message {
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 320px;
+        }
+
+        .dashboard-links {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .dashboard-links a {
+            display: inline-block;
+            margin: 8px;
+            padding: 12px 22px;
+            background-color: #8b4513;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .dashboard-links a:hover {
+            background-color: #5c2e0b;
+        }
+
+        @media (max-width: 900px) {
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .menu-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-header h2 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>☕ Café Dot Com</h1>
+    <p>Admin Management Dashboard</p>
+</header>
+
+<main class="dashboard">
+
+    <section class="dashboard-header">
+        <h2>Welcome, Administrator!</h2>
+        <p>Monitor your café's business performance and customer orders.</p>
+    </section>
+
+    <!-- BUSINESS STATISTICS -->
+    <section class="stats-container">
+
+        <div class="stat-card">
+            <h3>📦 Total Orders</h3>
+            <h2>{{ total_orders }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>💰 Total Revenue</h3>
+            <h2>₹{{ "%.2f"|format(total_revenue) }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>👥 Total Customers</h3>
+            <h2>{{ total_customers }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>🍽️ Items Sold</h3>
+            <h2>{{ total_items_sold }}</h2>
+        </div>
+
+    </section>
+
+    <!-- DAILY SALES -->
+    <section class="sales-section">
+
+        <h2>📅 Daily Sales Summary</h2>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Number of Orders</th>
+                        <th>Daily Revenue</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for sale in daily_sales %}
+                    <tr>
+                        <td>{{ sale.sale_date }}</td>
+                        <td>{{ sale.total_orders }}</td>
+                        <td>₹{{ "%.2f"|format(sale.revenue or 0) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3">No sales data available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- BEST SELLING ITEMS -->
+    <section class="sales-section">
+
+        <h2>🏆 Best-Selling Menu Items</h2>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Menu Item</th>
+                        <th>Quantity Sold</th>
+                        <th>Total Sales</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in best_selling_items %}
+                    <tr>
+                        <td>{{ item.item_name }}</td>
+                        <td>{{ item.quantity_sold }}</td>
+                        <td>₹{{ "%.2f"|format(item.total_sales) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3">No item sales available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- REVENUE CHART -->
+    <section class="sales-section">
+
+        <h2>📊 Daily Revenue Chart</h2>
+
+        <div class="chart-container">
+            <canvas id="salesChart"></canvas>
+        </div>
+
+    </section>
+
+    <!-- MENU MANAGEMENT -->
+    <section class="menu-management">
+
+        <h2>🍽️ Menu Management</h2>
+
+        <p>Add new items or update your existing café menu.</p>
+
+        <form class="menu-form" id="menu-form">
+
+            <input
+                type="text"
+                id="item-name"
+                placeholder="Enter item name"
+                maxlength="100"
+                required
+            >
+
+            <input
+                type="text"
+                id="item-category"
+                placeholder="Enter category"
+                maxlength="50"
+                required
+            >
+
+            <input
+                type="number"
+                id="item-price"
+                placeholder="Enter price (₹)"
+                min="0.01"
+                max="999999"
+                step="0.01"
+                required
+            >
+
+            <button type="submit" id="menu-submit">
+                Add Menu Item
+            </button>
+
+            <button
+                type="button"
+                class="cancel-button"
+                id="cancel-edit"
+                style="display:none"
+                onclick="cancelEdit()"
+            >
+                Cancel Edit
+            </button>
+
+        </form>
+
+        <p id="menu-message"></p>
+
+        <h3 style="margin:25px 0 15px;">Current Café Menu</h3>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item ID</th>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="menu-table-body">
+                    <tr>
+                        <td colspan="5">Loading menu items...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- CUSTOMER ORDERS -->
+    <section class="orders-section">
+
+        <h2>📋 Customer Orders</h2>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer Name</th>
+                        <th>Phone</th>
+                        <th>Amount</th>
+                        <th>Current Status</th>
+                        <th>Update Status</th>
+                        <th>Order Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>#{{ order.order_id }}</td>
+                        <td>{{ order.customer_name }}</td>
+                        <td>{{ order.phone }}</td>
+                        <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+
+                        <td id="status-{{ order.order_id }}">
+                            {{ order.order_status }}
+                        </td>
+
+                        <td>
+                            <select
+                                class="status-select"
+                                onchange="updateOrderStatus(
+                                    {{ order.order_id }},
+                                    this.value
+                                )"
+                            >
+                                {% for status in
+                                    ['Pending', 'Preparing', 'Ready', 'Completed'] %}
+                                <option value="{{ status }}"
+                                    {% if order.order_status == status %}selected{% endif %}>
+                                    {{ status }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </td>
+
+                        <td>{{ order.order_date }}</td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="7">No orders available yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p id="update-message"></p>
+
+    </section>
+
+    <section class="dashboard-links">
+        <a href="/">Home Page</a>
+        <a href="/menu">View Café Menu</a>
+    </section>
+
+</main>
+
+<script>
+
+    // UPDATE ORDER STATUS
+    async function updateOrderStatus(orderId, newStatus) {
+
+        const message = document.getElementById("update-message");
+
+        message.textContent = "Updating order status...";
+        message.style.color = "#8b4513";
+
+        try {
+            const response = await fetch(
+                `/update-order-status/${orderId}`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        status: newStatus
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message);
+            }
+
+            document.getElementById(
+                `status-${orderId}`
+            ).textContent = newStatus;
+
+            message.textContent = result.message;
+            message.style.color = "green";
+
+        } catch (error) {
+            message.textContent =
+                error.message || "Unable to update status.";
+            message.style.color = "red";
+        }
+    }
+
+
+    // LOAD MENU ITEMS
+    async function loadMenuItems() {
+
+        const tableBody = document.getElementById("menu-table-body");
+
+        try {
+            const response = await fetch("/admin/menu-items");
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error("Unable to load menu items.");
+            }
+
+            tableBody.replaceChildren();
+
+            if (result.items.length === 0) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 5;
+                cell.textContent = "No menu items available.";
+
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+                return;
+            }
+
+            result.items.forEach(item => {
+
+                const row = document.createElement("tr");
+
+                const values = [
+                    item.item_id,
+                    item.item_name,
+                    item.category || "General",
+                    "₹" + Number(item.price).toFixed(2)
+                ];
+
+                values.forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                const actionCell = document.createElement("td");
+
+                const editButton = document.createElement("button");
+                editButton.textContent = "Edit";
+                editButton.className = "action-button";
+
+                editButton.addEventListener("click", () => {
+                    editMenuItem(item);
+                });
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.className = "action-button delete-button";
+
+                deleteButton.addEventListener("click", () => {
+                    deleteMenuItem(item.item_id, item.item_name);
+                });
+
+                actionCell.appendChild(editButton);
+                actionCell.appendChild(deleteButton);
+
+                row.appendChild(actionCell);
+                tableBody.appendChild(row);
+
+            });
+
+        } catch (error) {
+            tableBody.replaceChildren();
+
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 5;
+            cell.textContent = error.message;
+
+            row.appendChild(cell);
+            tableBody.appendChild(row);
+        }
+    }
+
+
+    // ADD OR UPDATE MENU ITEM
+    let editingItemId = null;
+
+    document.getElementById("menu-form").addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            const itemName =
+                document.getElementById("item-name").value.trim();
+
+            const category =
+                document.getElementById("item-category").value.trim();
+
+            const price =
+                Number(document.getElementById("item-price").value);
+
+            const message = document.getElementById("menu-message");
+
+            if (!itemName || !category || !Number.isFinite(price) || price <= 0) {
+                message.textContent = "Please enter valid menu details.";
+                message.style.color = "red";
+                return;
+            }
+
+            const data = {
+                item_name: itemName,
+                category: category,
+                price: price
+            };
+
+            const url = editingItemId === null
+                ? "/admin/add-menu-item"
+                : `/admin/update-menu-item/${editingItemId}`;
+
+            const method = editingItemId === null ? "POST" : "PUT";
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message);
+                }
+
+                message.textContent = result.message;
+                message.style.color = "green";
+
+                document.getElementById("menu-form").reset();
+
+                editingItemId = null;
+
+                document.getElementById("menu-submit").textContent =
+                    "Add Menu Item";
+
+                document.getElementById("cancel-edit").style.display =
+                    "none";
+
+                loadMenuItems();
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.style.color = "red";
+            }
+        }
+    );
+
+
+    // EDIT MENU ITEM
+    function editMenuItem(item) {
+
+        editingItemId = item.item_id;
+
+        document.getElementById("item-name").value = item.item_name;
+        document.getElementById("item-category").value =
+            item.category || "";
+
+        document.getElementById("item-price").value = item.price;
+
+        document.getElementById("menu-submit").textContent =
+            "Update Menu Item";
+
+        document.getElementById("cancel-edit").style.display =
+            "inline-block";
+
+        document.getElementById("menu-message").textContent =
+            "Editing: " + item.item_name;
+
+        document.getElementById("menu-form").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+
+    // CANCEL EDIT
+    function cancelEdit() {
+
+        editingItemId = null;
+
+        document.getElementById("menu-form").reset();
+
+        document.getElementById("menu-submit").textContent =
+            "Add Menu Item";
+
+        document.getElementById("cancel-edit").style.display =
+            "none";
+
+        document.getElementById("menu-message").textContent = "";
+    }
+
+
+    // DELETE MENU ITEM
+    async function deleteMenuItem(itemId, itemName) {
+
+        const confirmed = confirm(
+            `Are you sure you want to delete ${itemName}?`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        const message = document.getElementById("menu-message");
+
+        try {
+            const response = await fetch(
+                `/admin/delete-menu-item/${itemId}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message);
+            }
+
+            message.textContent = result.message;
+            message.style.color = "green";
+
+            loadMenuItems();
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.style.color = "red";
+        }
+    }
+
+
+    // DAILY REVENUE CHART
+    const salesDates = {{ daily_sales | map(attribute='sale_date') | list | reverse | list | tojson }};
+    const salesAmounts = {{ daily_sales | map(attribute='revenue') | list | reverse | list | tojson }};
+
+    new Chart(document.getElementById("salesChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: salesDates,
+
+            datasets: [{
+                label: "Daily Revenue (₹)",
+                data: salesAmounts,
+                backgroundColor: "#8b4513",
+                borderColor: "#5c2e0b",
+                borderWidth: 1,
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: "Revenue in ₹"
+                    }
+                },
+
+                x: {
+                    title: {
+                        display: true,
+                        text: "Date"
+                    }
+                }
+            }
+        }
+    });
+
+
+    // LOAD MENU WHEN PAGE OPENS
+    loadMenuItems();
+
+</script>
+
+</body>
+</html>

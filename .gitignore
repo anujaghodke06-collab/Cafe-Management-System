@@ -1,0 +1,15 @@
+# Python virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Database files (keep customer data private)
+database/*.db
+
+# Environment and secret files
+.env
+
+# VS Code settings
+.vscode/
