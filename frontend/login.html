@@ -1,0 +1,92 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Café Dot Com | Admin Login</title>
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f8f1e7;
+        }
+
+        .login-container {
+            width: 90%;
+            max-width: 420px;
+            background: white;
+            padding: 40px;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            text-align: center;
+        }
+
+        .login-container h1 {
+            color: #3b2418;
+            margin-bottom: 10px;
+        }
+
+        .login-container p {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .login-container input {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 18px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .login-container button {
+            width: 100%;
+        }
+
+        .login-container a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #8b4513;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+        <h1>☕ Café Dot Com</h1>
+        <p>Administrator Login</p>
+
+        <form method="POST" action="/admin/login">
+
+            <input
+                type="text"
+                name="username"
+                placeholder="Admin Username"
+                required
+            >
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Admin Password"
+                required
+            >
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <a href="/">Back to Home</a>
+    </div>
+
+</body>
+</html>
+```

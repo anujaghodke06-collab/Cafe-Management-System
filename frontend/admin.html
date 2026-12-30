@@ -1,10 +1,10 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Café Dot Com | Admin Dashboard</title>
+    <title>CafÃ© Dot Com | Admin Dashboard</title>
     <link rel="stylesheet" href="/style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -200,7 +200,7 @@
 <body>
 
 <header>
-    <h1>☕ Café Dot Com</h1>
+    <h1>â˜• CafÃ© Dot Com</h1>
     <p>Admin Management Dashboard</p>
 </header>
 
@@ -208,29 +208,29 @@
 
     <section class="dashboard-header">
         <h2>Welcome, Administrator!</h2>
-        <p>Monitor your café's business performance and customer orders.</p>
+        <p>Monitor your cafÃ©'s business performance and customer orders.</p>
     </section>
 
     <!-- BUSINESS STATISTICS -->
     <section class="stats-container">
 
         <div class="stat-card">
-            <h3>📦 Total Orders</h3>
+            <h3>ðŸ“¦ Total Orders</h3>
             <h2>{{ total_orders }}</h2>
         </div>
 
         <div class="stat-card">
-            <h3>💰 Total Revenue</h3>
-            <h2>₹{{ "%.2f"|format(total_revenue) }}</h2>
+            <h3>ðŸ’° Total Revenue</h3>
+            <h2>â‚¹{{ "%.2f"|format(total_revenue) }}</h2>
         </div>
 
         <div class="stat-card">
-            <h3>👥 Total Customers</h3>
+            <h3>ðŸ‘¥ Total Customers</h3>
             <h2>{{ total_customers }}</h2>
         </div>
 
         <div class="stat-card">
-            <h3>🍽️ Items Sold</h3>
+            <h3>ðŸ½ï¸ Items Sold</h3>
             <h2>{{ total_items_sold }}</h2>
         </div>
 
@@ -239,7 +239,7 @@
     <!-- DAILY SALES -->
     <section class="sales-section">
 
-        <h2>📅 Daily Sales Summary</h2>
+        <h2>ðŸ“… Daily Sales Summary</h2>
 
         <div class="table-container">
             <table>
@@ -256,7 +256,7 @@
                     <tr>
                         <td>{{ sale.sale_date }}</td>
                         <td>{{ sale.total_orders }}</td>
-                        <td>₹{{ "%.2f"|format(sale.revenue or 0) }}</td>
+                        <td>â‚¹{{ "%.2f"|format(sale.revenue or 0) }}</td>
                     </tr>
                     {% else %}
                     <tr>
@@ -272,7 +272,7 @@
     <!-- BEST SELLING ITEMS -->
     <section class="sales-section">
 
-        <h2>🏆 Best-Selling Menu Items</h2>
+        <h2>ðŸ† Best-Selling Menu Items</h2>
 
         <div class="table-container">
             <table>
@@ -289,7 +289,7 @@
                     <tr>
                         <td>{{ item.item_name }}</td>
                         <td>{{ item.quantity_sold }}</td>
-                        <td>₹{{ "%.2f"|format(item.total_sales) }}</td>
+                        <td>â‚¹{{ "%.2f"|format(item.total_sales) }}</td>
                     </tr>
                     {% else %}
                     <tr>
@@ -305,7 +305,7 @@
     <!-- REVENUE CHART -->
     <section class="sales-section">
 
-        <h2>📊 Daily Revenue Chart</h2>
+        <h2>ðŸ“Š Daily Revenue Chart</h2>
 
         <div class="chart-container">
             <canvas id="salesChart"></canvas>
@@ -316,9 +316,9 @@
     <!-- MENU MANAGEMENT -->
     <section class="menu-management">
 
-        <h2>🍽️ Menu Management</h2>
+        <h2>ðŸ½ï¸ Menu Management</h2>
 
-        <p>Add new items or update your existing café menu.</p>
+        <p>Add new items or update your existing cafÃ© menu.</p>
 
         <form class="menu-form" id="menu-form">
 
@@ -341,7 +341,7 @@
             <input
                 type="number"
                 id="item-price"
-                placeholder="Enter price (₹)"
+                placeholder="Enter price (â‚¹)"
                 min="0.01"
                 max="999999"
                 step="0.01"
@@ -366,7 +366,7 @@
 
         <p id="menu-message"></p>
 
-        <h3 style="margin:25px 0 15px;">Current Café Menu</h3>
+        <h3 style="margin:25px 0 15px;">Current CafÃ© Menu</h3>
 
         <div class="table-container">
 
@@ -395,7 +395,7 @@
     <!-- CUSTOMER ORDERS -->
     <section class="orders-section">
 
-        <h2>📋 Customer Orders</h2>
+        <h2>ðŸ“‹ Customer Orders</h2>
 
         <div class="table-container">
             <table>
@@ -417,7 +417,7 @@
                         <td>#{{ order.order_id }}</td>
                         <td>{{ order.customer_name }}</td>
                         <td>{{ order.phone }}</td>
-                        <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+                        <td>â‚¹{{ "%.2f"|format(order.total_amount) }}</td>
 
                         <td id="status-{{ order.order_id }}">
                             {{ order.order_status }}
@@ -458,8 +458,9 @@
     </section>
 
     <section class="dashboard-links">
+        <a href="/admin/logout">Logout</a>
         <a href="/">Home Page</a>
-        <a href="/menu">View Café Menu</a>
+        <a href="/menu">View CafÃ© Menu</a>
     </section>
 
 </main>
@@ -544,7 +545,7 @@
                     item.item_id,
                     item.item_name,
                     item.category || "General",
-                    "₹" + Number(item.price).toFixed(2)
+                    "â‚¹" + Number(item.price).toFixed(2)
                 ];
 
                 values.forEach(value => {
@@ -764,7 +765,7 @@
             labels: salesDates,
 
             datasets: [{
-                label: "Daily Revenue (₹)",
+                label: "Daily Revenue (â‚¹)",
                 data: salesAmounts,
                 backgroundColor: "#8b4513",
                 borderColor: "#5c2e0b",
@@ -782,7 +783,7 @@
                     beginAtZero: true,
                     title: {
                         display: true,
-                        text: "Revenue in ₹"
+                        text: "Revenue in â‚¹"
                     }
                 },
 
@@ -804,3 +805,4 @@
 
 </body>
 </html>
+

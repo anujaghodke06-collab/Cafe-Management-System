@@ -1,19 +1,58 @@
-
-from flask import Flask, render_template, request, jsonify
-from pathlib import Path
+﻿
+import os
 import sys
+from pathlib import Path
+from dotenv import load_dotenv
+from functools import wraps
+from hmac import compare_digest
+
+from flask import (
+    Flask, render_template, request, jsonify,
+    redirect, url_for, session
+)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
+load_dotenv(BASE_DIR / '.env')
 
 from database.db import get_connection
 
+# APPLICATION CONFIGURATION
 app = Flask(
     __name__,
     template_folder=str(BASE_DIR / "frontend"),
     static_folder=str(BASE_DIR / "frontend"),
     static_url_path=""
 )
+
+app.secret_key = os.environ.get("FLASK_SECRET_KEY")
+
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
+
+if not app.secret_key or not ADMIN_USERNAME or not ADMIN_PASSWORD:
+    raise RuntimeError(
+        "Set FLASK_SECRET_KEY, ADMIN_USERNAME and ADMIN_PASSWORD "
+        "environment variables before starting the application."
+    )
+
+
+# ADMIN AUTHENTICATION DECORATOR
+def admin_required(function):
+    @wraps(function)
+    def wrapper(*args, **kwargs):
+        if not session.get("admin_logged_in"):
+            if request.path.startswith("/admin/") and request.method != "GET":
+                return jsonify({
+                    "success": False,
+                    "message": "Please log in as administrator."
+                }), 401
+
+            return redirect(url_for("admin_login"))
+
+        return function(*args, **kwargs)
+
+    return wrapper
 
 
 # HOME PAGE
@@ -22,7 +61,7 @@ def home():
     return render_template("index.html")
 
 
-# CAFÉ MENU
+# CAFÃ‰ MENU
 @app.route("/menu")
 def menu():
     connection = get_connection()
@@ -38,7 +77,7 @@ def menu():
         connection.close()
 
 
-# PLACE CUSTOMER ORDER
+# CUSTOMER ORDER PLACEMENT
 @app.route("/place-order", methods=["POST"])
 def place_order():
     data = request.get_json(silent=True) or {}
@@ -144,8 +183,55 @@ def place_order():
         connection.close()
 
 
+# ADMIN LOGIN PAGE
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+
+    if session.get("admin_logged_in"):
+        return redirect(url_for("admin"))
+
+    if request.method == "POST":
+        username = request.form.get("username", "")
+        password = request.form.get("password", "")
+
+        username_valid = compare_digest(
+            username,
+            ADMIN_USERNAME
+        )
+
+        password_valid = compare_digest(
+            password,
+            ADMIN_PASSWORD
+        )
+
+        if username_valid and password_valid:
+            session.clear()
+            session["admin_logged_in"] = True
+            session["admin_username"] = ADMIN_USERNAME
+
+            return redirect(url_for("admin"))
+
+        return """
+        <script>
+            alert("Invalid username or password. Please try again.");
+            window.location.href = "/admin/login";
+        </script>
+        """
+
+    return render_template("login.html")
+
+
+# ADMIN LOGOUT
+@app.route("/admin/logout")
+@admin_required
+def admin_logout():
+    session.clear()
+    return redirect(url_for("admin_login"))
+
+
 # ADMIN DASHBOARD
 @app.route("/admin")
+@admin_required
 def admin():
     connection = get_connection()
 
@@ -220,6 +306,7 @@ def admin():
 
 # UPDATE ORDER STATUS
 @app.route("/update-order-status/<int:order_id>", methods=["POST"])
+@admin_required
 def update_order_status(order_id):
     data = request.get_json(silent=True) or {}
     new_status = data.get("status")
@@ -265,8 +352,9 @@ def update_order_status(order_id):
         connection.close()
 
 
-# GET ALL MENU ITEMS FOR ADMIN
+# GET ALL MENU ITEMS
 @app.route("/admin/menu-items", methods=["GET"])
+@admin_required
 def get_menu_items():
     connection = get_connection()
 
@@ -286,6 +374,7 @@ def get_menu_items():
 
 # ADD NEW MENU ITEM
 @app.route("/admin/add-menu-item", methods=["POST"])
+@admin_required
 def add_menu_item():
     data = request.get_json(silent=True) or {}
 
@@ -307,8 +396,10 @@ def add_menu_item():
 
     try:
         price = float(price)
+
         if not 0 < price < 1000000:
             raise ValueError
+
     except (TypeError, ValueError):
         return jsonify({
             "success": False,
@@ -336,6 +427,7 @@ def add_menu_item():
 
 # EDIT EXISTING MENU ITEM
 @app.route("/admin/update-menu-item/<int:item_id>", methods=["PUT"])
+@admin_required
 def update_menu_item(item_id):
     data = request.get_json(silent=True) or {}
 
@@ -357,8 +449,10 @@ def update_menu_item(item_id):
 
     try:
         price = float(price)
+
         if not 0 < price < 1000000:
             raise ValueError
+
     except (TypeError, ValueError):
         return jsonify({
             "success": False,
@@ -395,6 +489,7 @@ def update_menu_item(item_id):
 
 # DELETE MENU ITEM
 @app.route("/admin/delete-menu-item/<int:item_id>", methods=["DELETE"])
+@admin_required
 def delete_menu_item(item_id):
     connection = get_connection()
 
@@ -446,3 +541,4 @@ def delete_menu_item(item_id):
 # RUN APPLICATION
 if __name__ == "__main__":
     app.run(debug=True)
+
