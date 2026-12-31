@@ -1,5 +1,5 @@
 **#Live Project**
-https://cafe-management-system-o9pa.onrender.com?utm_source=chatgpt.com
+https://cafe-management-system-o9pa.onrender.com
 # Café Dot Com – Café Management System
 
 ## About the Project
