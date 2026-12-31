@@ -2,12 +2,11 @@
 import sqlite3
 from pathlib import Path
 
-# Get the project folder location
 BASE_DIR = Path(__file__).resolve().parent.parent
 DB_PATH = BASE_DIR / "database" / "cafe.db"
 
-
 def get_connection():
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(DB_PATH)
     connection.row_factory = sqlite3.Row
     return connection
@@ -58,11 +57,9 @@ def create_tables():
         )
     """)
 
-    # Add initial menu items only when the menu is empty
     cursor.execute("SELECT COUNT(*) FROM menu")
-    menu_count = cursor.fetchone()[0]
 
-    if menu_count == 0:
+    if cursor.fetchone()[0] == 0:
         menu_items = [
             ("Cappuccino", 120, "Coffee"),
             ("Cold Coffee", 150, "Beverages"),
@@ -81,8 +78,6 @@ def create_tables():
     connection.close()
 
 
-if __name__ == "__main__":
-    create_tables()
-    print("Cafe database and tables created successfully!")
-    print("Six menu items are ready.")
+create_tables()
+
 
